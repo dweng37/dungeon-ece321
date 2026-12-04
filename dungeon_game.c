@@ -10,6 +10,7 @@ typedef struct Room {
     RoomType type;
     int value;
     struct Room *next;
+    int level;
 } Room;
 
 typedef struct {
@@ -49,10 +50,26 @@ int main(int argc, char *argv[]) {
 // Function Implementations
 Room* createRoom(int index) {
     Room *room = malloc(sizeof(Room));
+    if (room == NULL) {
+        printf("Out of memory\n");
+        return;
+    }
+    // Room depth
+    int level = index + 1; 
+
     room->type = rand() % 3; // Randomly assign room type
     // Randomly assign room value based on room type 
     // (10-60 for coins treasure, 10-50 strength for monster)
-    room->value = (room->type == MONSTER) ? (rand() % 5 + 1) * 10 : (rand() % 50 + 10);
+    
+    room->level = level;
+    if (room->type == MONSTER) {
+        // Linear progression so Room N's weakest monster (5+4N) is stronger than
+        // Room N-1's strongest (5+4(N-1)+3), difficult steadily rises
+        room->value = 5 + 4 * level + rand() % 4;
+    }
+    else {
+        room->value = 10 * level + rand() % 10;
+    }
     room->next = NULL;
     return room;
 }
