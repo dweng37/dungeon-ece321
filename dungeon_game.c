@@ -26,6 +26,7 @@ Room* createDungeon(int numRooms);
 void deleteDungeon(Room *dungeon);
 void displayRoom(const Room* room);
 void playerAction(Player* player, Room* room);
+void handleMonster(Player* player, Room* room);
 void fightMonster(Player* player, int monsterStrength);
 void gameLoop(Player* player, Room *dungeonHead);
 void playGame(int numRooms);
@@ -106,7 +107,7 @@ void displayRoom(const Room* room) {
 void playerAction(Player* player, Room* room) {
     switch (room->type) {
         case MONSTER:
-            fightMonster(player, room->value);
+            handleMonster(player, room);
             break;
         case TREASURE:
             player->coins += room->value;
@@ -118,13 +119,54 @@ void playerAction(Player* player, Room* room) {
     }
 }
 
+// Lets player choose to fight or flee from monster
+void handleMonster(Player* player, Room* room) {
+    // Fleeing costs (room level * 10) coins 
+    int fee = room->level * 10;
+    printf("A monster appears! It has a strength of %d!\n", room->value);
+    printf("You have %d coins, %d health, %d strength\n",
+            player->coins, player->health, player->strength);
+    if (player->coins < fee) {
+        printf("You cannot afford the %d coin fee to flee. You must fight.\n", fee);
+        fightMonster(player, room->value);
+        return;
+    }
+    // If player cannot afford cost, forced to fight
+    char choice = 0;
+    while (1) {
+        printf("Fight or flee? Fleeing costs %d coins. (f = fight, r = flee): ", fee);
+        int c = getchar();
+        if (c == EOF) {
+            choice = 'f';
+            break;
+        }
+
+        int ch = c;
+        while (ch != '\n' && ch != EOF) {
+            ch = getchar();
+            if (c == 'f' || c == 'F' || c == 'r' || c == 'R') {
+                choice = (c == 'r' || c == 'R') ? 'r' : 'f';
+                break;
+            }
+            printf("Invalid choice. Please enter 'f' or 'r'.\n");
+        }
+        
+        if (choice == 'r') {
+            player->coins -= fee;
+            printf("You paid %d coins and fled from the monster. Coins left: %d\n", fee, player->coins);
+        }
+        else {
+            fightMonster(player, room->value);
+        }
+    }
+}
+
 void fightMonster(Player* player, int monsterStrength) {
     // Simple fight mechanism: if player's strength is higher, they win.
-    printf("A monster appears! It has a strength of %d!\n", monsterStrength);
     if (player->strength >= monsterStrength) {
         printf("You defeated the monster!\n");
     } else {
-        printf("The monster overpowers you. You flee back to the previous room.\n");
+        printf("The monster overpowers you.\n");
         player->health -= monsterStrength;
         if (player->health <= 0) {
             printf("You have died...\n");
