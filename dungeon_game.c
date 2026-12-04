@@ -17,6 +17,7 @@ typedef struct {
     char* name;
     int strength;
     int health;
+    int coins;
 } Player;
 
 // Function Prototypes
@@ -60,7 +61,7 @@ Room* createRoom(int index) {
     room->type = rand() % 3; // Randomly assign room type
     // Randomly assign room value based on room type 
     // (10-60 for coins treasure, 10-50 strength for monster)
-    
+
     room->level = level;
     if (room->type == MONSTER) {
         // Linear progression so Room N's weakest monster (5+4N) is stronger than
@@ -108,7 +109,8 @@ void playerAction(Player* player, Room* room) {
             fightMonster(player, room->value);
             break;
         case TREASURE:
-            printf("You found a treasure worth %d coins!\n", room->value);
+            player->coins += room->value;
+            printf("You found a treasure worth %d coins! (Total coins: %d)\n", room->value, player->coins);
             break;
         case EMPTY:
             printf("There's nothing here...\n");
@@ -148,7 +150,7 @@ void gameLoop(Player* player, Room *dungeonHead) {
         roomIndex++;
     }
     if (player->health > 0) {
-        printf("Congratulations, %s! You've cleared the dungeon!\n", player->name);
+        printf("Congratulations, %s! You've cleared the dungeon with %d coins!\n", player->name, player->coins);
     }
 }
 
@@ -157,7 +159,7 @@ void playGame(int numRooms) {
 
     Room *dungeonHead = createDungeon(numRooms); // Create the dungeon
 
-    Player player = {"Adventurer", 20, 100}; // Create a player with 20 strength and 100 health
+    Player player = {"Adventurer", 20, 100, 0}; // Create a player with 20 strength and 100 health
 
     gameLoop(&player, dungeonHead); // Start the game loop
 
