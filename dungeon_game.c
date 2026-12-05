@@ -54,7 +54,7 @@ Room* createRoom(int index) {
     Room *room = malloc(sizeof(Room));
     if (room == NULL) {
         printf("Out of memory\n");
-        return;
+        return NULL;
     }
     // Room depth
     int level = index + 1; 
@@ -126,38 +126,41 @@ void handleMonster(Player* player, Room* room) {
     printf("A monster appears! It has a strength of %d!\n", room->value);
     printf("You have %d coins, %d health, %d strength\n",
             player->coins, player->health, player->strength);
+
+    // Case 1: cannot afford to flee        
     if (player->coins < fee) {
         printf("You cannot afford the %d coin fee to flee. You must fight.\n", fee);
         fightMonster(player, room->value);
         return;
     }
-    // If player cannot afford cost, forced to fight
-    char choice = 0;
+    
+    // Case 2: can afford it, keep asking until valid answer is reached
     while (1) {
         printf("Fight or flee? Fleeing costs %d coins. (f = fight, r = flee): ", fee);
         int c = getchar();
         if (c == EOF) {
-            choice = 'f';
-            break;
+            fightMonster(player, room->value);
+            return;
         }
 
         int ch = c;
         while (ch != '\n' && ch != EOF) {
             ch = getchar();
-            if (c == 'f' || c == 'F' || c == 'r' || c == 'R') {
-                choice = (c == 'r' || c == 'R') ? 'r' : 'f';
-                break;
-            }
-            printf("Invalid choice. Please enter 'f' or 'r'.\n");
         }
         
-        if (choice == 'r') {
+        if (c == 'f' || c == 'F') {
+            fightMonster(player, room->value);
+            return;
+        }
+            
+        if (c == 'r' || c == 'R') {
             player->coins -= fee;
             printf("You paid %d coins and fled from the monster. Coins left: %d\n", fee, player->coins);
+            return;
         }
-        else {
-            fightMonster(player, room->value);
-        }
+        
+        // Any other case prints error, loop goes around again
+        printf("Invalid choice. Please enter 'f' or 'r'.\n");
     }
 }
 
